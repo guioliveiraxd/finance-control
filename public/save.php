@@ -1,23 +1,26 @@
 <?php
-require __DIR__ . '/../src/db.php';
 
-$type = $_POST['type'];
-$description = $_POST['description'];
-$amount = $_POST['amount'];
-$category = $_POST['category'];
+declare(strict_types=1);
 
-$sql = "INSERT INTO transactions 
-(type, description, amount, category, created_at, created_at_time)
-VALUES 
-(:type, :description, :amount, :category, CURDATE(), CURTIME())";
+require_once __DIR__ . '/../app/bootstrap.php';
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute([
-    ':type' => $type,
-    ':description' => $description,
-    ':amount' => $amount,
-    ':category' => $category
-]);
+use App\Controllers\TransactionController;
+use App\Middleware\AuthMiddleware;
 
-header("Location: list.php");
-exit;
+AuthMiddleware::requireAuth();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect('list.php?error=M%C3%A9todo+inv%C3%A1lido');
+}
+
+$userId = (int) ($_SESSION['auth_user_id'] ?? 0);
+$controller = new TransactionController();
+$result = $controller->save($_POST, $userId);
+
+if (!$result['ok']) {
+    $id = (int) ($_POST['id'] ?? 0);
+    $suffix = $id > 0 ? '&id=' . $id : '';
+    redirect('form.php?error=' . urlencode((string) $result['message']) . $suffix);
+}
+
+redirect('list.php?success=' . urlencode((string) $result['message']));

@@ -1,15 +1,24 @@
 <?php
-require __DIR__ . '/../src/db.php';
 
-if (!isset($_GET['id'])) {
-    header('Location: list.php');
-    exit;
+declare(strict_types=1);
+
+require_once __DIR__ . '/../app/bootstrap.php';
+
+use App\Controllers\TransactionController;
+use App\Middleware\AuthMiddleware;
+
+AuthMiddleware::requireAuth();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect('list.php?error=M%C3%A9todo+inv%C3%A1lido+para+exclus%C3%A3o');
 }
 
-$id = (int) $_GET['id'];
+$userId = (int) ($_SESSION['auth_user_id'] ?? 0);
+$controller = new TransactionController();
+$result = $controller->delete($_POST, $userId);
 
-$stmt = $pdo->prepare("DELETE FROM transactions WHERE id = :id");
-$stmt->execute(['id' => $id]);
+if (!$result['ok']) {
+    redirect('list.php?error=' . urlencode((string) $result['message']));
+}
 
-header('Location: list.php');
-exit;
+redirect('list.php?success=' . urlencode((string) $result['message']));

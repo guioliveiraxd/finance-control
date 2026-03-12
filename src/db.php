@@ -1,21 +1,9 @@
 <?php
 
-$host = 'localhost';
-$db   = 'finance_db';
-$user = 'root';
-$pass = '';
-$charset = 'utf8mb4';
+declare(strict_types=1);
 
-try {
-    $pdo = new PDO(
-        "mysql:host=$host;dbname=$db;charset=$charset",
-        $user,
-        $pass,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
-} catch (PDOException $e) {
-    die("Erro na conexão: " . $e->getMessage());
-}
+require_once __DIR__ . '/../app/bootstrap.php';
+
+use App\Core\Database;
+
+$pdo = Database::connection();
