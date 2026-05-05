@@ -45,7 +45,7 @@ Sistema de controle financeiro refatorado com arquitetura em camadas, autentica�
   - gráfico de movimentação mensal
   - gráfico de despesas por categoria
 
-## Próximos passos recomendados
+## Próximos passos
 
 - Criar roteador front-controller (`public/index.php` + `/routes`)
 - Introduzir testes automatizados (PHPUnit)
